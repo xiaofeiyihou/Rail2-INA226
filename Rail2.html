@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Rail2 · 台架记录仪</title>
+<style>
+:root{color-scheme:light;--ink:#142e39;--dim:#576e76;--bg:#f0f4f4;--rule:#d7e2e4;--blue:#174e67;--teal:#006b62;--accent:#05b39d;--warn:#9b4409;font:14px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0}svg{vertical-align:middle}button,select,input,textarea{font:inherit;color:inherit}button,select{background:#fff;border:1px solid #cad9dc;cursor:pointer;padding:8px 14px;border-radius:7px;font-weight:600;line-height:1.4}button:hover:not(:disabled){border-color:#20647c;color:var(--blue);background:#edf6f8}button.main{background:var(--teal);color:white;border-color:var(--teal)}button.main:hover:not(:disabled){background:#0e5554;color:white}button:disabled{opacity:.49;cursor:default}button.clear{border:0;background:none;color:#61767c;font-weight:400}button.clear:hover:not(:disabled){color:#ad3f1f;background:#fff5ed}input:focus,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #efbc70;outline-offset:2px}input,textarea{border:1px solid #cddcdf;border-radius:6px;padding:7px;width:100%;min-width:0}textarea{font:13px/1.5 Consolas,monospace;resize:vertical;min-height:145px}input[type=checkbox]{width:15px;height:15px;vertical-align:middle;accent-color:currentColor;margin-right:5px}input[type=file],[hidden]{display:none!important}header{color:#fff;background:#102e39}.inner{max-width:1200px;width:94%;margin:auto}.flex{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.apart{justify-content:space-between}header .inner{min-height:76px;gap:16px;padding:14px 0}header strong{font-size:25px;letter-spacing:.2px}header .sub{color:#bfdae0;letter-spacing:1px;font-size:14px;display:inline-block;padding-left:16px;margin-left:4px;border-left:1px solid #53727d}.mark{color:#76e3d2}#origin{font-size:13px;padding:5px 12px;border-radius:5px;background:#33505a}#origin.demo{background:#ffdf9f;color:#60370b;font-weight:bold}#origin.online{background:#aaf0d9;color:#0a5548}main{padding:24px 0 12px}h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:.3px}h2{font-size:17px}h3{font-size:14px}.muted,small{color:var(--dim)}small{font-size:12px}.tools{margin-top:15px;gap:8px}.spacer{flex:1}.notice{margin:12px 0 16px;font-size:13px;color:#3d5961;min-height:21px}.notice.warning,.red{color:var(--warn);font-weight:600}.panel,.card{background:white;border-radius:12px;border:1px solid var(--rule)}.panel{padding:18px 20px;margin:15px 0}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.cards.dual{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:15px 18px 13px}.dot{width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:8px;background:var(--ch)}.meta{font-size:12px;color:var(--dim)}.metric,.num,#probe{font-family:"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}.metric{font-weight:600;font-size:clamp(25px,2.65vw,37px);letter-spacing:-1.4px;line-height:1.42;margin:7px 0 3px;color:var(--ch)}.unit{font-size:14px;letter-spacing:0;color:var(--dim);margin-left:6px;font-weight:500}.rail{border-top:1px solid #e2eaeb;margin-top:12px;padding-top:10px;gap:6px 18px}.rail b{font-weight:500}.alert{font-size:12px;color:#536a73}.alert.bad{color:#99400e;background:#fff1dc;padding:1px 6px;border-radius:3px}.alert.good{color:var(--teal)}.caps{border-top:1px solid var(--rule);margin-top:13px;padding-top:12px}.tracklabel{font-size:13px;font-weight:bold;cursor:pointer}#canvasbox{position:relative;margin:10px 0 3px;height:clamp(230px,30vh,355px)}canvas{display:block;width:100%;height:100%;touch-action:pan-y}#probe{position:absolute;z-index:2;top:7px;background:#142e39f2;padding:9px 12px;border-radius:6px;color:#fff;pointer-events:none;white-space:pre-line;font-size:13px}#footstats{font-size:13px;color:var(--dim)}#footstats b{color:var(--ink);font-weight:600}.guide{display:grid;grid-template-columns:1fr 1fr;gap:22px;line-height:1.8}.guide div+div{padding-left:22px;border-left:1px solid var(--rule)}details p,.guide p,dialog p{font-size:13px;color:var(--dim);margin:8px 0}summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none}summary::before{content:'＋';color:#187267;margin-right:7px}details[open]>summary::before{content:'−'}#calstate{font-size:13px;margin-left:10px;font-weight:400;color:var(--dim)}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:590px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e6edef}th{background:#f4f8f8;font-weight:500}td:first-child{font-weight:bold}td input{max-width:160px}td button{font-size:12px;padding:6px 10px}#forms{margin:15px 0}#calinfo{margin-top:10px}dialog{border:1px solid var(--rule);border-radius:14px;color:var(--ink);padding:24px;max-width:580px;width:92%}dialog::backdrop{background:#0a253a75}footer{font-size:12px;color:var(--dim);padding:0 0 24px}.tip{background:#fff3df;color:#78400c;padding:9px 13px;border-radius:6px;font-size:13px;margin-bottom:14px}.nobreak{white-space:nowrap}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px 14px}.panel{padding:14px}.guide{grid-template-columns:1fr;gap:8px}.guide div+div{border:0;padding:0}.tools .spacer{display:none}.flex{gap:7px}.inner{width:94%}.sub{font-size:13px!important;padding-left:10px!important}.rail{display:grid;grid-template-columns:1fr 1fr}header strong{font-size:22px}h1{font-size:20px}}@media(max-width:575px){.cards.dual{grid-template-columns:1fr}.cards{gap:9px}.metric{font-size:24px;letter-spacing:-.9px}.unit{font-size:11px;margin-left:3px}.tools button,select{padding:8px 10px;font-size:13px}header .inner{min-height:60px;gap:8px}.sub{display:none!important}#origin{font-size:12px}.card small{font-size:11px}.rail{font-size:13px}main{padding-top:16px}h1{font-size:19px}.panel{padding:13px}#canvasbox{height:245px}.mark{width:26px}.card .flex{gap:4px}.meta{font-size:11px}#calstate{display:block;margin:3px 0 0 24px}.alert{font-size:11px}}@media(max-width:335px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="inner flex apart">
+<div class="flex"><svg class="mark" width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M5 20H11L15 11L21 26L25 16H31" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linejoin="round"/></svg><strong>Rail2</strong><span class="sub">台架记录仪</span></div>
+<div class="flex"><span id="origin">等待数据</span><span style="font:12px Consolas;color:#a9c1c7">REV A</span></div>
+</div></header>
+<main class="inner">
+<div class="flex apart"><h1 id="title"></h1><small id="chip"></small></div>
+<div class="tools flex"><button class="main" id="connect">连接串口</button><button id="demo">模拟演示</button><button id="load">导入 CSV</button><input type="file" id="infile" accept=".csv,.txt,.log"><button id="paste">粘贴数据</button><div class="spacer"></div><button class="clear" id="reset">清空</button><button id="export" disabled>导出 CSV ↓</button></div>
+<div class="notice" id="notice" role="status" aria-live="polite"></div>
+<div hidden class="tip" id="simtip">模拟数据仅供练习。导出行会保留 SIMULATED 标记，请勿把结果用作样机实测。</div>
+<section id="cards" class="cards" aria-label="通道测量"></section>
+<section class="panel">
+<div class="flex apart"><div class="flex"><h2 id="curve">电流趋势</h2><div class="flex" id="tracks"></div></div>
+<div class="flex"><select id="mode" aria-label="纵轴指标"></select>
+<select id="range" aria-label="时间范围"><option value="15">近 15 秒</option><option value="60" selected>近 60 秒</option><option value="300">近 5 分钟</option><option value="0">全程</option></select></div></div>
+<div id="canvasbox"><canvas id="graph" aria-label="电流变化曲线，鼠标悬停查看历史数据"></canvas><aside id="probe" hidden></aside></div>
+<div class="flex apart" id="footstats"><span id="counts"></span><span id="dur"></span><span id="issues"></span></div>
+</section>
+<details id="cal" class="panel"><summary>两点校准<span id="calstate">标称换算</span></summary>
+<p id="caldesc"></p><div class="scroll"><table id="forms"><thead><tr><th>通道</th><th>低点原始码</th><th>参考 mA</th><th>高点原始码</th><th>参考 mA</th><th>近 10 帧均值</th></tr></thead><tbody id="calrows"></tbody></table></div>
+<div class="flex"><button class="main" id="apply">应用并重算</button><button id="defaults">恢复标称</button><button id="savecal">保存校准 JSON</button><button id="readcal">载入校准</button><input type="file" id="calfile" accept=".json"></div><div id="calinfo" class="muted" role="status"></div>
+<p>原始记录和校准参数只在本页内存中。关闭网页前请分别导出 CSV 和校准文件。重新导入 CSV 时，扩展列只供查阅，界面根据前 10 列及当前校准重新计算。</p></details>
+<details class="panel"><summary>接线、串口与读数说明</summary><div class="guide caps"><div><h3>接线前断电</h3><p id="wiring"></p><p>外接 Pico 的 GP4 接 SDA，GP5 接 SCL，3V3 OUT 接 3V3，GND 接 G。先上逻辑电，停用时先断被测输入。不得接入市电。</p></div><div><h3>记录和导出</h3><p>将 driver.py 和对应的 main.py 放到已安装 MicroPython 的 Pico。重启，关闭占用端口的终端，在桌面版 Chrome 或 Edge 里选择该设备，串口设定为 115200。无法连接时可先在终端保存数据再导入。</p><p id="logging"></p></div></div></details>
+<dialog id="box"><h2>粘贴原始数据</h2><p>每行一帧，逗号分隔。导入成功会替换当前记录。</p><textarea id="lines" spellcheck="false" aria-label="CSV 输入"></textarea><p id="parseErr" role="alert"></p><div class="flex"><button id="accept" class="main">读入数据</button><button id="cancel">取消</button></div></dialog>
+</main>
+<footer class="inner flex apart"><span>本地运行 · 无云端存储 · 样机验证版</span><span>Rail2 &nbsp; / &nbsp; 1.0</span></footer>
+<script>
+/* Two point conversion, protocol and time-domain calculations. No network or libraries. */
+function instrument(model) {
+  'use strict';
+  const loop = model === 'Loop4';
+  if (!loop && model !== 'Rail2') throw Error('未知板型');
+  const N = loop ? 4 : 2, cap = 45000, names = loop ? ['I1','I2','I3','I4'] : ['A','B'];
+  const gain = loop ? Array(4).fill(0.00125) : [0.05,0.0025];
+  const full = loop ? Array(4).fill(20) : [1000,60];
+  const base = () => gain.map((s,i) => [loop ? 3200 : 0,loop ? 4 : 0,Math.round(full[i]/s),full[i]]);
+  const ci = i => loop ? i : 2*i;
+  function validate(points) {
+    if (!Array.isArray(points) || points.length!==N) throw Error('校准通道数有误');
+    points.forEach((p,i)=>{
+      if (!Array.isArray(p) || p.length!==4 || !p.every(Number.isFinite)) throw Error(names[i]+' 校准点不完整');
+      const [a,u,b,v]=p;
+      if (a < -32768 || b>32767 || b-a<200 || v<=u || u<0 || v>full[i]) throw Error(names[i]+' 请检查低点、高点和单位，参考值须在 0 至 '+full[i]+' mA 之间');
+      const ratio=(v-u)/(b-a)/gain[i];
+      if(ratio<.5 || ratio>1.5 || Math.abs(u-(v-u)/(b-a)*a) > full[i]*.15)
+        throw Error(names[i]+' 斜率或零点偏差过大，请复核量程及接线');
+    });
+    return points.map(p=>p.slice());
+  }
+  const scale=(p,x)=>p[1]+(p[3]-p[1])*(x-p[0])/(p[2]-p[0]);
+  function nominal(raw) {return raw.map((r,i)=>r*(loop?gain[i]:(i%2 ? .00125 : gain[i/2])));}
+  const dec = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+  function decode(line){
+    line=line.trim();
+    if (!line || line.startsWith('model,') || line.startsWith('# ')) return null;
+    if (line.startsWith('#ERROR,')) throw Error('板端报告错误，检查供电或 I²C。'+line.substring(0,75));
+    const a=line.split(',').map(s=>s.trim());
+    if (a[0]!==model) throw Error('板型或行首不符，应以 '+model+' 开头');
+    if (a.length!==10 && a.length!==(loop ? 15:19)) throw Error('字段数不对，原始帧应有 10 列');
+    const vals=a.slice(1,10);
+    if (!vals.every(x=>dec.test(x)&&Number.isFinite(+x))) throw Error('存在空字段或非数字');
+    const ts=+a[1],raw=a.slice(2,6).map(Number);
+    if (!Number.isSafeInteger(ts)||ts<0 || raw.some((v,i)=>!Number.isInteger(v)||v<(!loop&&i%2?0:-32768)||v>32767)) throw Error('时间戳或寄存器越界');
+    const ref=nominal(raw);
+    if (ref.some((v,i)=>Math.abs(v-Number(a[6+i]))>0.00012)) throw Error('原始码与标称换算不符，检查驱动版本');
+    if (a.length>10 && !['SIMULATED','SERIAL','IMPORTED'].includes(a[10]))throw Error('来源字段未知');
+    // Never echo untrusted CSV cells. Preserve all ten input values in canonical numeric format.
+    return {ts,raw,ref,demo:a[10]==='SIMULATED',text:[model,ts,...raw,...ref.map(v=>v.toFixed(6))].join(',')};
+  }
+  function series(cal=base()) {
+    let rows=[], gaps=0, covered=0, last=null, pending=false;
+    let points=validate(cal), charge=Array(N).fill(0), energy=Array(N).fill(0);
+    function add(r) {
+      if(!r)return;
+      if(rows.length>=cap)throw Error('已达 45,000 帧，请导出后清空');
+      if(last&&last.demo!==r.demo)throw Error('模拟与其他来源不能混合');
+      const dt=last?r.ts-last.ts:0;
+      if(last&&dt<=0)throw Error('时间戳重复或回退，设备重启后请另开记录');
+      const gap=!!last&&(dt>600||pending);
+      const amps=points.map((p,i)=>scale(p,r.raw[ci(i)]));
+      const volts=loop?[]:[r.ref[1],r.ref[3]];
+      const power=volts.map((x,i)=>x*amps[i]);
+      if(gap)gaps++;
+      else if(last){
+        covered+=dt;
+        if(!loop)amps.forEach((v,i)=>{
+          charge[i]+=(last.amps[i]+v)*dt/7200000;
+          energy[i]+=(last.power[i]+power[i])*dt/7200000;
+        });
+      }
+      last={...r,amps,volts,power,gap,charge:charge.slice(),energy:energy.slice()};
+      rows.push(last);pending=false;
+    }
+    function missing(){pending=true;}
+    return {rows,add,missing,points,stats:()=>({gaps,covered,last})};
+  }
+  function parse(text,cal=base()){
+    const s=series(cal);let errors=0,first='';
+    for (const [i,line] of text.split(/\r\n?|\n/).entries()){
+      if(s.rows.length>=cap&&line.trim())throw Error('记录超过上限，请分文件导入');
+      try{const r=decode(line);if(r&&s.rows.length&&r.demo!==s.rows[0].demo)throw Error('混合来源');s.add(r);}
+      catch(e){
+        if(/混合|时间戳重复/.test(e.message))throw Error('第 '+(i+1)+' 行，'+e.message);
+        if(!errors)first='第 '+(i+1)+' 行，'+e.message;
+        errors++;s.missing();
+      }
+    }
+    if(!s.rows.length)throw Error(first||'文件没有可用数据');
+    return {s,errors,first};
+  }
+  function recalc(s,cal){
+    const t=series(cal);
+    for(const r of s.rows){if(r.gap)t.missing();t.add(r);}
+    return t;
+  }
+  function csv(s,src){
+    const head=loop?'model,time_ms,raw1,raw2,raw3,raw4,nom1_mA,nom2_mA,nom3_mA,nom4_mA,origin,I1_mA,I2_mA,I3_mA,I4_mA':
+      'model,time_ms,raw_A,vraw_A,raw_B,vraw_B,nom_A_mA,V_A,nom_B_mA,V_B,origin,A_mA,B_mA,A_mW,B_mW,A_mAh,B_mAh,A_mWh,B_mWh';
+    const rows=[head];let prev=null;
+    for (const r of s.rows){
+      if(r.gap&&prev&&r.ts-prev.ts<=600)rows.push('#ERROR,'+model+',gap,invalid sample excluded');
+      const vals=loop?r.amps:[...r.amps,...r.power,...r.charge,...r.energy];
+      rows.push([r.text,r.demo?'SIMULATED':(src==='SERIAL'?'SERIAL':'IMPORTED'),...vals.map(n=>n.toFixed(7))].join(','));
+      prev=r;
+    }
+    return '\ufeff'+rows.join('\r\n')+'\r\n';
+  }
+  function simulate() {
+    const rows=[];
+    for(let i=0;i<401;i++){
+      const t=i/5;
+      const raw=(loop ? [9400+5150*Math.sin(.16*t),6000+2400*Math.cos(.25*t),
+        11800+(Math.floor(t/10)%2)*2600,7850+990*Math.sin(.5*t)+480*Math.sin(.075*t)] :
+        [4100+2450*Math.cos(.28*t)+(t%16<5?5300:0),4000+10*Math.cos(.68*t),
+          3450+1800*Math.cos(.20*t)+(t%20<4?11900:0),2640+13*Math.cos(.49*t)]).map(Math.round);
+      const text=[model,i*200,...raw,...nominal(raw).map(x=>x.toFixed(6))].join(',');
+      rows.push({...decode(text),demo:true});
+    }
+    return rows;
+  }
+  return {model,loop,N,cap,names,gain,full,base,validate,ci,scale,nominal,decode,series,parse,recalc,csv,simulate};
+}
+if (typeof module!=='undefined' && module.exports) module.exports=instrument;
+
+
+</script>
+<script>
+(() => {
+'use strict';
+const B=instrument('Rail2'),L=B.loop,$=id=>document.getElementById(id), colors=['#00786d','#2857c0','#b25b09','#8541aa'];
+const num=(v,d=3)=>Number.isFinite(v)?v.toFixed(d):'—';
+const say=(s,w=false)=>{$('notice').textContent=s;$('notice').classList.toggle('warning',w);};
+const tell=(s,w=false)=>{$('calinfo').textContent=s;$('calinfo').className=w?'red':'muted';};
+const directions='接通串口开始记录，或先点“模拟演示”熟悉界面。';
+let src='',s=B.series(),errors=0,calDemo=false,calName='',link=null,connecting=false,when=0,redraw=0,stale=false,hover=null,shown=B.names.map(()=>true);
+const initial=()=>{say(('serial'in navigator&&isSecureContext)?directions:'本浏览器无法直接打开串口。可在桌面 Chrome / Edge 使用，或导入文件、粘贴文本、运行演示。');};
+$('title').textContent=L?'四路电流环采集':'双通道电源监测';
+$('chip').textContent=L?'ADS1115   /   0x48   ·   4–20 mA':'INA226   /   0x40 + 0x41   ·   1–12 V DC';
+$('wiring').textContent=L?'仅限共地、限流的 4–20 mA 台架电流源。端子左侧 I+ 接电流输出，右侧 GND 接返回。非隔离，不供环路电源，禁止直接加 24 V 或其他电压。':'A 通道 0–1 A，B 通道 0–60 mA。左 OUT 接负载正，右 IN 接电源正。负极在板外直接相连并接逻辑参考地，不让负载电流流过排针。外部限流，无隔离。';
+$('caldesc').textContent=L?'每路用电流标准源分别给出约 4 和 20 mA，稳定后取码并填写实测参考电流。应用后再以独立 12 mA 点复核。':'每路在同一工作电压下先空载取零，再用参考电流表读出 A 路约 800 mA、B 路约 50 mA 的实际值和对应码。只修正电流，电压保留标称换算。';
+$('logging').textContent='最多 45,000 帧。时间来自板端，坏帧或间隔超过 600 ms 处断线。'+(L?'低于 3.6 mA 或高于 21 mA 提示异常，仅供诊断。各通道顺序采样。':'电量、能量均用梯形积分，缺失区间跳过。纵轴可切换为各通道满量程百分比。超过量程请立即断开输入，软件不提供保护。');
+$('lines').placeholder=L?'Loop4,0,3200,9600,16000,3200,4,12,20,4':'Rail2,0,10000,4000,12000,2640,500,5,30,3.3';
+const modes=L?[['ma','电流 mA'],['pct','线性量程 %'],['raw','原始码']]:[['pct','满量程 %'],['ma','电流 mA'],['v','电压 V'],['mw','功率 mW'],['raw','分流原始码']];
+$('mode').innerHTML=modes.map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('');
+$('cards').classList.toggle('dual',!L);
+for(let i=0;i<B.N;i++){
+ const name=B.names[i];
+ const card=document.createElement('article');card.className='card';card.style.setProperty('--ch',colors[i]);card.innerHTML='<div class="flex apart"><h3><span class="dot"></span>'+name+(L?' &nbsp; <span class="meta">J'+(i+1)+'</span>':' &nbsp; <span class="meta">'+(i?'60 mA':'1 A')+'</span>')+'</h3><span class="alert" id="state'+i+'">无数据</span></div><div class="metric"><span id="amp'+i+'">—</span><span class="unit">mA</span></div><div class="meta" id="raw'+i+'"></div>'+(L?'':'<div id="rail'+i+'" class="flex rail"></div>');
+ $('cards').append(card);
+ const label=document.createElement('label');label.className='tracklabel';label.style.color=colors[i];label.innerHTML='<input type="checkbox" checked>'+name;
+ label.firstChild.onchange=e=>{shown[i]=e.target.checked;plot();};$('tracks').append(label);
+ const row=document.createElement('tr');
+ row.innerHTML='<td style="color:'+colors[i]+'">'+name+'</td>'+['低点原始码','低点 mA','高点原始码','高点 mA'].map((v,k)=>'<td><input type="number" step="any" aria-label="'+name+v+'" id="p'+i+'_'+k+'"></td>').join('')+'<td class="nobreak"><button data-take="0">低点</button> <button data-take="2">高点</button></td>';
+ row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const pts=s.rows.slice(-10);
+  if(pts.length<10||pts.slice(1).some(p=>p.gap)||stale){tell('需要最近 10 个连续有效帧。',true);return;}
+  $('p'+i+'_'+b.dataset.take).value=num(pts.reduce((a,r)=>a+r.raw[B.ci(i)],0)/10,3);
+  tell(name+' 已取近 10 帧均值。请填参考电流后应用。');
+ });
+ $('calrows').append(row);
+}
+function fill(){
+ s.points.forEach((p,i)=>p.forEach((v,k)=>{$('p'+i+'_'+k).value=v;}));
+ $('calstate').textContent=calDemo?'模拟校准 · 仅供练习':calName||'标称换算';
+}
+function refresh(){
+ const {last,covered,gaps}=s.stats(),count=s.rows.length,sim=src==='SIMULATED';
+ $('origin').textContent=sim?'模拟数据':link?(stale?'串口 · 等待有效帧':'串口已连接'):src==='SERIAL'?'串口记录 · 已断开':src==='IMPORTED'?'导入记录':'等待数据';
+ $('origin').className=sim?'demo':link&&!stale?'online':'';
+ $('simtip').hidden=!sim;$('export').disabled=!count;
+ $('connect').textContent=connecting?'连接中…':link?'断开串口':'连接串口';$('connect').disabled=connecting;
+ for (let id of ['paste','load','demo','reset'])$(id).disabled=!!link||connecting;
+ $('reset').disabled=!!link||connecting||(!count&&!errors);
+ $('counts').innerHTML='<b>'+count.toLocaleString('en-US')+'</b> / 45,000 帧';
+ $('dur').innerHTML='有效时长 <b>'+num(covered/1000,1)+' s</b>';
+ $('issues').textContent='异常行 '+errors+'  ·  断段 '+gaps;
+ for(let i=0;i<B.N;i++){
+  const r=last,v=r?.amps[i],vol=r?.volts[i],valid=r&&!stale;
+  const a=$('state'+i);
+  $('amp'+i).textContent=valid?num(v,L?4:(i?4:2)):'—';
+  let status='';
+  if(valid){
+    if(L)status=v<3.6?'偏低 / 检查回路':v>21?'过高 / 停止输入':v<4||v>20?'量程边缘':'';
+    else status=v>B.full[i]||vol>12?'越限 / 停止输入':v<0?'负读数':vol<1?'低电压':'';
+  }
+  a.className='alert '+(status?'bad':valid?'good':'');
+  a.textContent=stale?'数据中断':!r?'无数据':status||'范围内';
+  $('raw'+i).textContent=valid?'原始码 '+r.raw[B.ci(i)]+(L?'  ·  '+num((v-4)*6.25,1)+' %':'  ·  '+num(v/B.full[i]*100,1)+' % FS'):(L?'4–20 mA':'等待电流与母线电压');
+  if(!L)$('rail'+i).innerHTML=['V','mW','mAh','mWh'].map((u,k)=>'<span><b class="num">'+(r&&(!stale||k>=2)?num([vol,r.power[i],r.charge[i],r.energy[i]][k],k>1?5:3):'—')+'</b> <small>'+u+'</small></span>').join('');
+ }
+ if(redraw)cancelAnimationFrame(redraw);redraw=requestAnimationFrame(plot);
+}
+function plot(){
+ const canvas=$('graph'),ctx=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight;
+ if(w<80||h<60)return;
+ const ratio=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);
+ const md=$('mode').value,unit={ma:'mA',mw:'mW',v:'V',raw:'code',pct:'%'}[md];
+ $('curve').textContent=({ma:'电流趋势',mw:'功率趋势',v:'电压趋势',raw:'原始码趋势',pct:'量程百分比'})[md];
+ const value=(r,i)=>md==='pct'?(L?(r.amps[i]-4)*6.25:r.amps[i]/B.full[i]*100):md==='raw'?r.raw[B.ci(i)]:md==='mw'?r.power[i]:md==='v'?r.volts[i]:r.amps[i];
+ const all=s.rows,limit=+$('range').value,last=all.at(-1)?.ts??0;
+ let first=0;
+ if(limit>0)first=Math.max(0,all.length-1);
+ if(limit>0)while(first>0&&all[first-1].ts>=last-limit*1000)first--;
+ const rows=all.slice(first), start=rows[0]?.ts??0, span=Math.max(last-start,1000);
+ const x0=58,x1=w-13,top=19,bot=h-30;let lo=0,hi=0;
+ if(md==='ma'&&L)hi=20;
+ if(md==='pct')hi=100;
+ for(const r of rows)for(let i=0;i<B.N;i++)if(shown[i]){const v=value(r,i);lo=Math.min(lo,v);hi=Math.max(hi,v);}
+ if(hi===lo)hi=1;
+ const dx=hi-lo;hi+=dx*.08;if(lo<0)lo-=dx*.08;
+ const x=ms=>x0+(ms-start)/span*(x1-x0),y=v=>bot-(v-lo)/(hi-lo)*(bot-top);
+ const segment=(x1,y1,x2,y2,c)=>{ctx.strokeStyle=c;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+ ctx.font='12px Consolas,monospace';ctx.fillStyle='#526c76';ctx.textAlign='right';ctx.fillText(unit,x0-11,11);
+ for(let k=0;k<=4;k++){
+  const v=lo+k*(hi-lo)/4,py=y(v);segment(x0,py,x1,py,'#e1eaec');
+  ctx.fillText((+v.toFixed(dx>1000?0:dx>10?1:3)).toString(),x0-10,py+4);
+ }
+ const ticks=w>500?6:3;
+ for(let j=0;j<=ticks;j++){
+  const t=start+span*j/ticks,px=x(t);
+  ctx.textAlign=j===0?'left':j===ticks?'right':'center';
+  ctx.fillText(num(t/1000,span>60000?0:1)+'s',px,bot+21);
+ }
+ const hint=$('probe');hint.hidden=true;
+ if(!rows.length||!shown.some(Boolean)){
+  ctx.fillStyle='#506b75';ctx.font='14px "Microsoft YaHei UI",sans-serif';ctx.textAlign='center';
+  ctx.fillText(!rows.length?'连接串口或载入数据后显示趋势':'请至少选择一个通道',(x1+x0)/2,(bot+top)/2);return;
+ }
+ for(let i=0;i<B.N;i++)if(shown[i]){
+  ctx.lineWidth=1.9;ctx.strokeStyle=colors[i];ctx.beginPath();ctx.lineJoin='round';
+  for(let j=0;j<rows.length;j++){
+   const p=rows[j],px=x(p.ts),py=y(value(p,i));
+   if(!j||p.gap){ctx.moveTo(px,py);ctx.lineTo(px+.6,py);}else ctx.lineTo(px,py);
+  }
+  ctx.stroke();ctx.beginPath();ctx.fillStyle=colors[i];ctx.arc(x(last),y(value(rows.at(-1),i)),3,0,Math.PI*2);ctx.fill();
+ }
+ if(hover!==null&&hover>=x0&&hover<=x1){
+   const t=start+span*(hover-x0)/(x1-x0);
+   let a=0,b=rows.length-1;while(a<b){let m=(a+b)>>1;if(rows[m].ts<t)a=m+1;else b=m;}
+   if(a&&t-rows[a-1].ts<rows[a].ts-t)a--;
+   const r=rows[a],px=x(r.ts);segment(px,top,px,bot,'#779098');
+   hint.textContent=num(r.ts/1000,2)+' s\n'+B.names.map((n,i)=>shown[i]?n+'   '+num(value(r,i),md==='raw'?0:4)+' '+unit:'').filter(Boolean).join('\n');
+   hint.hidden=false;hint.style.left=Math.max(0,px+hint.offsetWidth+16>w?px-hint.offsetWidth-9:px+9)+'px';
+ }
+}
+$('graph').onpointermove=e=>{hover=e.clientX-e.target.getBoundingClientRect().left;plot();};
+$('graph').onpointerleave=()=>{hover=null;plot();};
+$('mode').onchange=$('range').onchange=plot;window.addEventListener('resize',plot);
+
+
+function canReplace(){return !s.rows.length||src==='SIMULATED'||confirm('当前记录将被替换。如需保留数据，请取消并先导出。');}
+function modelReset(next,isDemo=false,label=''){
+ s=next;calDemo=isDemo;calName=label;stale=false;errors=0;hover=null;fill();tell('');refresh();
+}
+function clear(){
+ src='';modelReset(B.series(calDemo?B.base():s.points),false,calDemo?'':calName);initial();
+}
+function demo(){
+ if(!canReplace())return;
+ const r=B.series();B.simulate().forEach(r.add);
+ src='SIMULATED';modelReset(r);say('已载入 80 秒模拟波形。可拖动指针读数、切换纵轴或练习校准。');
+}
+$('demo').onclick=demo;
+$('reset').onclick=()=>{if(canReplace())clear();};
+function ingest(text){
+ const cfg=calDemo?B.base():s.points;
+ let parsed=B.parse(text,cfg);
+ if(!canReplace())return false;
+ const demo=parsed.s.rows[0].demo;src=demo?'SIMULATED':'IMPORTED';
+ if(demo)parsed.s=B.recalc(parsed.s,B.base());
+ modelReset(parsed.s,false,calDemo||demo?'':calName);
+ errors=parsed.errors;
+ say('已载入 '+s.rows.length+' 帧。'+(errors?'跳过 '+errors+' 个异常行。'+parsed.first:'已检查板型、时间和标称值。'),!!errors);
+ refresh();return true;
+}
+$('paste').onclick=()=>{$('parseErr').textContent='';$('box').showModal();$('lines').focus();};
+$('cancel').onclick=()=>$('box').close();
+$('accept').onclick=()=>{try{if(ingest($('lines').value)){$('lines').value='';$('box').close();}}catch(e){$('parseErr').textContent=e.message;}};
+function pick(btn,id,limit,fn,err){
+ const input=$(id);
+ $(btn).onclick=()=>input.click();
+ input.onchange=async()=>{
+  const file=input.files[0];input.value='';if(!file)return;
+  try{
+    if(file.size>limit)throw Error('文件超过大小限制');
+    const text=await file.text();
+    if(id==='infile'&&(link||connecting))throw Error('请先断开串口再导入');
+    fn(text);
+  }catch(e){err(e.message,true);}
+ };
+}
+pick('load','infile',16*1024*1024,ingest,say);
+function save(filename,text,type){
+ const uri=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'})),a=document.createElement('a');
+ a.href=uri;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(uri),15000);
+}
+const date=()=>new Date().toISOString().replace(/[.:]/g,'-');
+$('export').onclick=()=>{if(s.rows.length)save(B.model+'_'+src+'_'+date()+'.csv',B.csv(s,src),'text/csv');};
+function apply(points,isDemo,label){
+ if(isDemo&&src!=='SIMULATED')throw Error('模拟校准只可用于模拟数据');
+ const t=B.recalc(s,points);
+ s=t;calDemo=isDemo;calName=label;fill();refresh();tell('已重算 '+s.rows.length+' 帧。请使用独立中间点复核。');
+}
+$('apply').onclick=()=>{
+ try{
+ const p=B.names.map((_,i)=>Array.from({length:4},(_,j)=>$('p'+i+'_'+j).valueAsNumber));
+ apply(p,src==='SIMULATED','已应用两点校准');
+ }catch(e){tell(e.message,true);}
+};
+$('defaults').onclick=()=>apply(B.base(),false,'');
+$('savecal').onclick=()=>{
+ const doc={version:1,model:B.model,simulated:calDemo||src==='SIMULATED',points:s.points,unit:'mA',createdUtc:new Date().toISOString()};
+ save(B.model+(doc.simulated?'_SIMULATED':'')+'_cal_'+date()+'.json',JSON.stringify(doc,null,2),'application/json');
+ tell('已请求保存当前生效的参数。表格中尚未应用的改动不含在内。');
+};
+pick('readcal','calfile',32768,t=>{
+ const obj=JSON.parse(t);
+ if(obj.version!==1||obj.model!==B.model||obj.unit!=='mA'||typeof obj.simulated!=='boolean')throw Error('校准版本、板型或单位有误');
+ apply(obj.points,obj.simulated||src==='SIMULATED','已载入校准文件');
+},tell);
+async function stop(){
+ if(!link)return;
+ const l=link;l.stop=true;
+ if(l.reader)try{await l.reader.cancel();}catch(e){}
+}
+async function listen(){
+ if(link){await stop();return;}
+ if(!('serial'in navigator)||!isSecureContext){say('未检测到 Web Serial。请使用桌面版 Chrome / Edge 或从终端导入数据。',true);return;}
+ if(!canReplace())return;
+ let port,opened=false,reason='',handle=null;
+ connecting=true;refresh();
+ try{
+  port=await navigator.serial.requestPort();
+  await port.open({baudRate:115200});opened=true;
+  if(!port.readable)throw Error('所选端口不可读');
+  const reader=port.readable.getReader();
+  handle={reader,stop:false};link=handle;connecting=false;clear();src='SERIAL';when=Date.now();stale=true;
+  refresh();say('等待 '+B.model+' 数据。板端需正在运行 main.py。');
+  const decoder=new TextDecoder();let buff='';
+  while(!handle.stop){
+   const {value,done}=await reader.read();
+   if(done){if(!handle.stop)reason='串口流结束。';break;}
+   const lines=(buff+decoder.decode(value,{stream:true})).split(/\r?\n/);buff=lines.pop();
+   if(buff.length>4096){buff='';errors++;s.missing();stale=true;say('串口未按行输出，请检查波特率和程序。',true);}
+   for(const line of lines){
+    try{
+      const r=B.decode(line);
+      if(!r)continue;
+      if(r.demo)throw Error('串口不接收模拟标记');
+      s.add(r);const resumed=stale;when=Date.now();stale=false;
+      if(resumed||s.rows.length===1)say('正在接收 '+B.model+' 数据。导出时会保存当时的记录快照。');
+      if(s.rows.length>=B.cap){reason='已达 45,000 帧，已停止接收。请先导出记录。';handle.stop=true;break;}
+    }catch(e){
+      errors++;s.missing();stale=true;say(e.message,true);
+      if(/时间戳重复/.test(e.message)){reason=e.message;handle.stop=true;break;}
+    }
+   }
+   refresh();
+  }
+ }catch(e){
+   if(e.name!=='NotFoundError')reason='串口异常，请关闭其他串口程序并检查设备。'+e.message;
+ }finally{
+  if(handle)try{handle.reader.releaseLock();}catch(e){}
+  if(opened)try{await port.close();}catch(e){if(!reason)reason='端口已断开。';}
+  connecting=false;link=null;
+  if(handle){stale=false;say(reason||'已断开，下方保留最后一次读数。',!!reason);}
+  else if(reason)say(reason,true);
+  refresh();
+ }
+}
+$('connect').onclick=listen;
+setInterval(()=>{
+ if(link&&!stale&&Date.now()-when>1600){
+  stale=true;s.missing();say('超过 1.6 秒未接收有效帧。请检查串口和 I²C 接线。',true);refresh();
+ }
+},600);
+window.addEventListener('beforeunload',e=>{if(link){e.preventDefault();e.returnValue='';}});
+initial();fill();refresh();if(location.hash==='#demo')demo();
+})();
+
+</script></body></html>

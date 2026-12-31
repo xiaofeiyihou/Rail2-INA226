@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>Rail2 · 装配定位</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f4;color:#112f3c;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}main,header>div{width:min(1320px,94%);margin:auto}header{background:#0c2b37;color:#f8fffe}header>div,.line,.tools,.item{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header>div{padding:17px 0}header b{color:#a1e7d5;font:600 17px Consolas,monospace}h1{font-size:21px;letter-spacing:.5px;margin:0}h2{font-size:17px;margin:0}small,.muted{color:#536e74;font-size:13px}header small{color:#cde3e3}main{margin:22px auto}section,article{min-width:0;border:1px solid #cfdfdf;border-radius:15px;padding:20px;background:white}section{align-self:start;position:sticky;top:12px}article{align-self:start}main{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}#map{width:100%;display:block;margin:12px 0;max-height:52vh}p{margin:8px 0}.pinbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}button,input,select{font:inherit;color:inherit;padding:6px 10px;border:1px solid #b8cdd2;background:#fff;border-radius:7px}button{cursor:pointer}button:hover,.active{border-color:#057463;background:#e5f7ee;color:#00594c}button:focus-visible,g:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e87819}input[type=search]{min-width:110px;flex:auto;width:45%}input[type=checkbox]{accent-color:#087767;width:18px;height:18px;margin:0 8px;cursor:pointer}#detail{border-top:1px solid #d6e0e1;padding-top:10px;overflow-wrap:anywhere;font-size:14px}#detail b{font:700 19px Consolas,monospace;color:#006559}#detail button{font-size:13px;padding:4px 8px}.warn{padding:9px 12px;border-radius:6px;color:#853806;background:#fff4e5;font-size:13px;margin:12px 0 0}.tools{margin:14px 0}progress{accent-color:#007465;width:100%;height:10px}#items{margin-top:8px}.item{border-top:1px solid #dde7e8;gap:0;flex-wrap:nowrap;padding:6px 0}.item button{text-align:left;border-color:transparent;display:flex;flex:1;align-items:center;gap:13px;min-width:0;padding:5px 6px}.item b{font:700 17px Consolas,monospace;min-width:36px}.item span{display:block;line-height:1.4;overflow-wrap:anywhere}.item small{display:block;font-size:12px}.item button.active{background:#e3f6f0;border-color:#81bfac}.item em{font-size:12px;font-style:normal;margin-left:auto;color:#526b73;flex-shrink:0}#items .done b{text-decoration:line-through}.controls{font-size:13px;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.controls button{padding:4px 9px}g[role=button]{cursor:pointer}.pinbar button:hover{background:#edf5e3}svg text{pointer-events:none;user-select:none;font-family:Consolas,monospace}g[role=button]:hover .outline{stroke:#f1fee5;stroke-width:.16}label{display:flex;align-items:center;gap:0}.note{font-size:12px}
+@media(max-width:915px){main{grid-template-columns:1fr}section{position:static}#items{max-height:440px;overflow:auto}#map{max-height:60vh}article,section{padding:14px}header>div{gap:3px 12px}}
+@media print{main{display:block;margin:0 auto}section{position:static}#items{overflow:visible;max-height:none;columns:2}.item{break-inside:avoid}article{break-before:page}.tools,.controls{display:none}svg{print-color-adjust:exact}article,section{border:none}#map{max-height:50vh}}
+</style>
+<body><header><div><h1><b>Rail2</b>　装配定位图</h1><small>REV A　/　正面朝上　·　端子朝下</small></div></header>
+<main><section><div class="line"><h2 id="label"></h2><small id="scale"></small></div><svg xmlns="http://www.w3.org/2000/svg" id="map" aria-label="可点击的元器件位置图"></svg><div class="line"><small>金色圆点标出 1 脚　·　亮边为当前位号</small><small>点击下方引脚查同一网络</small></div><div id="detail" aria-live="polite"></div><div class="warn" id="notice"></div></section>
+<article><div class="line"><h2>装配清单</h2><span id="progress"></span></div><progress id="bar" value="0"></progress><div class="tools"><input id="query" type="search" placeholder="位号、料号或网络" aria-label="查找元件"><select id="sort" aria-label="筛选"><option value="all">全部器件</option><option value="smt">只看贴片</option><option value="dip">只看插件</option><option value="todo">只看未完成</option><option value="done">只看已完成</option></select></div><div class="line"><small id="count"></small><button id="clear">显示全部</button></div>
+<div id="items"></div><div class="controls"><button id="print">打印清单</button><button id="reset">清空勾选</button></div><p class="muted note">勾选只保留在当前页面，关闭前请打印留档。图形按三维模型外框简化，位置和引脚来自板图。装配时请核对丝印、器件标记和接线卡。</p></article></main>
+<script>
+'use strict';
+const info={"model":"Rail2","dims":[38.1,33.02],"holes":[[3.556,28.321],[34.544,28.321]],"groups":[{"No.":"1","Quantity":"2","Comment":"100nF","Designator":"C1,C2","Footprint":"C0603","Value":"100nF","Manufacturer Part":"CC0603KRX7R9BB104","Manufacturer":"YAGEO(国巨)","Supplier Part":"C14663","Supplier":"LCSC"},{"No.":"2","Quantity":"1","Comment":"1uF","Designator":"C3","Footprint":"C0603","Value":"1uF","Manufacturer Part":"CL10A105KB8NNNC","Manufacturer":"SAMSUNG(三星)","Supplier Part":"C15849","Supplier":"LCSC"},{"No.":"3","Quantity":"2","Comment":"WJ500V-5.08-2P","Designator":"J1,J2","Footprint":"CONN-TH_2P-P5.00_WJ500V-5.08-2P","Value":"","Manufacturer Part":"WJ500V-5.08-2P","Manufacturer":"KANGNEX(康奈克斯电气)","Supplier Part":"C8465","Supplier":"LCSC"},{"No.":"4","Quantity":"1","Comment":"B-2100S04P-A110","Designator":"J3","Footprint":"HDR-TH_4P-P2.54-V-M","Value":"","Manufacturer Part":"B-2100S04P-A110","Manufacturer":"Ckmtw(灿科盟)","Supplier Part":"C124378","Supplier":"LCSC"},{"No.":"5","Quantity":"1","Comment":"50mΩ","Designator":"R1","Footprint":"R1206","Value":"50mΩ","Manufacturer Part":"LMJ12MF1P0R050","Manufacturer":"prosemi(普罗森美)","Supplier Part":"C5121702","Supplier":"LCSC"},{"No.":"6","Quantity":"1","Comment":"1Ω","Designator":"R2","Footprint":"R1206","Value":"1Ω","Manufacturer Part":"HoAR1206-1/4W-1R-0.1%-TCR25","Manufacturer":"Milliohm(毫欧)","Supplier Part":"C2912606","Supplier":"LCSC"},{"No.":"7","Quantity":"2","Comment":"4.7kΩ","Designator":"R3,R4","Footprint":"R0603","Value":"4.7kΩ","Manufacturer Part":"0603WAF4701T5E","Manufacturer":"UNI-ROYAL(厚声)","Supplier Part":"C23162","Supplier":"LCSC"},{"No.":"8","Quantity":"2","Comment":"INA226AIDGSR","Designator":"U1,U2","Footprint":"MSOP-10_L3.0-W3.0-P0.50-LS5.0-BL","Value":"","Manufacturer Part":"INA226AIDGSR","Manufacturer":"TI(德州仪器)","Supplier Part":"C49851","Supplier":"LCSC"}],"parts":[{"key":"C1","g":0,"x":8.701,"y":16.104,"angle":0.0,"smd":true,"pins":[[1,"3V3",8.001,16.104],[2,"GND",9.401,16.104]],"bounds":[7.901,15.704,9.501,16.504]},{"key":"C2","g":0,"x":26.227,"y":16.104,"angle":0.0,"smd":true,"pins":[[1,"3V3",25.527,16.104],[2,"GND",26.927,16.104]],"bounds":[25.427,15.704,27.027,16.504]},{"key":"C3","g":1,"x":20.396,"y":26.67,"angle":0.0,"smd":true,"pins":[[1,"3V3",19.695,26.67],[2,"GND",21.097,26.67]],"bounds":[19.596,26.27,21.196,27.07]},{"key":"J1","g":2,"x":10.287,"y":5.385,"angle":0.0,"smd":false,"pins":[[1,"OUT_A",7.747,5.385],[2,"IN_A",12.827,5.385]],"bounds":[4.607,0.885,15.368,10.885]},{"key":"J2","g":2,"x":27.813,"y":5.385,"angle":0.0,"smd":false,"pins":[[1,"OUT_B",25.273,5.385],[2,"IN_B",30.353,5.385]],"bounds":[22.133,0.885,32.894,10.885]},{"key":"J3","g":3,"x":19.05,"y":30.48,"angle":180.0,"smd":false,"pins":[[1,"GND",22.86,30.48],[2,"3V3",20.32,30.48],[3,"SDA",17.78,30.48],[4,"SCL",15.24,30.48]],"bounds":[13.965,29.23,24.135,31.73]},{"key":"R1","g":4,"x":10.287,"y":13.589,"angle":180.0,"smd":true,"pins":[[1,"IN_A",11.765,13.589],[2,"OUT_A",8.809,13.589]],"bounds":[8.687,12.788,11.887,14.389]},{"key":"R2","g":5,"x":27.813,"y":13.589,"angle":180.0,"smd":true,"pins":[[1,"IN_B",29.291,13.589],[2,"OUT_B",26.335,13.589]],"bounds":[26.213,12.788,29.413,14.389]},{"key":"R3","g":6,"x":25.4,"y":27.686,"angle":90.0,"smd":true,"pins":[[1,"3V3",25.4,26.932],[2,"SDA",25.4,28.44]],"bounds":[24.995,26.876,25.805,28.496]},{"key":"R4","g":6,"x":12.446,"y":27.686,"angle":90.0,"smd":true,"pins":[[1,"3V3",12.446,26.932],[2,"SCL",12.446,28.44]],"bounds":[12.041,26.876,12.851,28.496]},{"key":"U1","g":7,"x":9.525,"y":20.955,"angle":180.0,"smd":true,"pins":[[1,"GND",10.526,23.066],[2,"GND",10.025,23.066],[3,"NC",9.525,23.066],[4,"SDA",9.025,23.066],[5,"SCL",8.524,23.066],[6,"3V3",8.524,18.844],[7,"GND",9.025,18.844],[8,"OUT_A",9.525,18.844],[9,"OUT_A",10.025,18.844],[10,"IN_A",10.526,18.844]],"bounds":[8.025,18.455,11.025,23.455]},{"key":"U2","g":7,"x":27.051,"y":20.955,"angle":180.0,"smd":true,"pins":[[1,"GND",28.052,23.066],[2,"3V3",27.551,23.066],[3,"NC",27.051,23.066],[4,"SDA",26.551,23.066],[5,"SCL",26.05,23.066],[6,"3V3",26.05,18.844],[7,"GND",26.551,18.844],[8,"OUT_B",27.051,18.844],[9,"OUT_B",27.551,18.844],[10,"IN_B",28.052,18.844]],"bounds":[25.551,18.455,28.551,23.455]}]};
+const $=id=>document.getElementById(id),[W,H]=info.dims,parts=info.parts.slice().sort((a,b)=>Number(b.smd)-Number(a.smd)||a.key.localeCompare(b.key,'en',{numeric:true})),group=t=>info.groups[t.g],done=new Set(),A=info.model==='Loop4',keys=parts.map(t=>t.key),board=$('map');
+let cur=parts.find(t=>t.key==='U1'),net='';
+$('scale').textContent=W.toFixed(2)+' × '+H.toFixed(2)+' mm · TOP';
+$('bar').max=parts.length;
+$('notice').textContent='断电装配，3.3 V 逻辑，共地且无隔离。'+(A?'每组下方端子左接受控电流，右接 GND。严禁直接施加 24 V 电压。':'每组下方端子左 OUT、右 IN，两孔都串在正极。严禁跨接电源。A 路不超过 1 A，B 路不超过 60 mA。');
+board.setAttribute('viewBox',[-.35,-.35,W+.7,H+.7].join(' '));
+function svg(p,n,o,text){
+ let el=document.createElementNS('http://www.w3.org/2000/svg',n);
+ for(let [k,v] of Object.entries(o))el.setAttribute(k,v);
+ if(text!==undefined)el.textContent=text;
+ p.append(el);return el
+}
+function node(p,el,text,attrs={}){let e=document.createElement(el);if(text!==null)e.textContent=text;Object.assign(e,attrs);p.append(e);return e}
+function relevant(t){let g=group(t),s=$('sort').value,q=$('query').value.trim().toLowerCase();
+ let v=net?t.pins.some(p=>p[1]===net):[t.key,g.Comment,g['Supplier Part'],g['Manufacturer Part'],g.Footprint,g.Manufacturer,...t.pins.map(p=>p[1])].some(x=>x.toLowerCase().includes(q));
+ return v&&(s==='all'||s==='smt'&&t.smd||s==='dip'&&!t.smd||s==='todo'&&!done.has(t.key)||s==='done'&&done.has(t.key))}
+function sketch(rows){
+ board.replaceChildren();let raw='#123e42',edge='#315c5b';
+ svg(board,'rect',{x:0,y:0,width:W,height:H,fill:raw,rx:.48});
+ for(let [x,y] of info.holes)svg(board,'circle',{cx:x,cy:H-y,r:1.35,fill:'#f3f8f8',stroke:edge,'stroke-width':.27});
+ function word(g,x,y,s,fill='#e9fffa',size=.95){svg(g,'text',{x,y,fill,'font-size':size,'font-weight':'bold','text-anchor':'middle','dominant-baseline':'central'},s)}
+ word(board,3.88,1.58,info.model,'#c6f4da',1.03);word(board,W-3.76,1.58,'REV A','#c6f4da',.9);
+ for(let t of parts){
+  let [x,b,r,y]=t.bounds,v=H-y,w=r-x,h=y-b,X=(x+r)/2,Y=v+h/2,ic=t.key[0]==='U',con=t.key[0]==='J',doneNow=done.has(t.key),hi=t===cur,seen=rows.includes(t);
+  let g=svg(board,'g',{role:'button',tabindex:0,'aria-label':'定位 '+t.key,'aria-pressed':String(hi),opacity:seen||hi?1:.48});
+  svg(g,'title',{},t.key+' · '+group(t).Comment+' · '+group(t)['Supplier Part']);
+  svg(g,'rect',{x:x-.24,y:v-.24,width:w+.48,height:h+.48,rx:.24,fill:hi?'#345550':'none',stroke:hi?'#faed8d':doneNow?'#80e8bd':net&&seen?'#98e4ec':edge,'stroke-width':hi?.23:.1,class:'outline'});
+  svg(g,'rect',{x,y:v,width:w,height:h,rx:.12,fill:doneNow?'#168260':ic?'#111c27':con?'#217d72':t.key[0]==='C'?'#bc9861':'#273439'});
+  for(let [id,n,s,u] of t.pins){
+   let col=net&&net===n?'#fb864e':'#cadecc';
+   if(ic){svg(g,'rect',{x:s-(w>h?.37:.12),y:H-u-(w>h?.12:.37),width:w>h?.74:.24,height:w>h?.24:.74,fill:col})}
+   else if(con){svg(g,'circle',{cx:s,cy:H-u,r:h>5?1.05:.43,fill:col,stroke:'#08433d','stroke-width':.13});if(h>5)word(g,s,v+h-1.58,n.replace('_A','').replace('_B',''),'#dbfff1',1.02)}
+   else svg(g,'circle',{cx:s,cy:H-u,r:.25,fill:col});
+   if(id===1)svg(g,'circle',{cx:s,cy:H-u,r:con?.34:ic?.22:.17,fill:'#ffbd48',stroke:'#122c35','stroke-width':.055})
+  }
+  if(ic)word(g,X,Y,t.key,'#fff',1.02);
+  else if(con)word(g,X,v+(h>5?1.5:3.28),t.key,'#fff',h>5?1.25:.78);
+  else if(w>2.5)word(g,X,Y,t.key,'#fff',.87);
+  else if(w>h)word(g,X,Y+(t.key==='C6'?1.23:-1.12),t.key,'#f5fdfe',.78);
+  else {let labelX=X+(X<W/2?-1.32:1.32);word(g,labelX,Y,t.key,'#f5fdfe',.74)}
+  let choose=()=>{cur=t;render();let r=$('btn'+t.key);if(r&&innerWidth>915)r.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  g.onclick=choose;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();$('btn'+t.key)?.focus()}}
+ }
+}
+function render(){
+ let rows=parts.filter(relevant),d=$('detail'),list=$('items'),g=group(cur);list.replaceChildren();d.replaceChildren();
+ $('label').textContent=net?'网络  /  '+net:'位置  /  '+cur.key;
+ $('count').textContent=rows.length+' 个位号 · '+new Set(rows.map(p=>p.g)).size+' 种物料'+(net?'　网络 '+net:'');
+ $('bar').value=done.size;$('progress').textContent='已装 '+done.size+' / '+parts.length;
+ sketch(rows);let head=node(d,'div',null,{className:'line'});
+ node(head,'b',cur.key+'  '+g.Comment);
+ let ck=node(head,'label',null);node(ck,'input',null,{type:'checkbox',checked:done.has(cur.key),onchange:e=>toggle(cur,e.target.checked),'ariaLabel':'切换 '+cur.key+' 装配状态'});node(ck,'span','已装');
+ node(d,'p',g['Supplier Part']+'　'+g['Manufacturer Part']+'　'+g.Manufacturer);
+ node(d,'p',(cur.smd?'贴片':'插件')+' · '+g.Footprint+' · '+cur.angle+'°',{className:'muted'});
+ node(d,'p','中心坐标（左下为原点）   X '+cur.x.toFixed(3)+' mm  /  Y '+cur.y.toFixed(3)+' mm',{className:'muted'});
+ let pins=node(d,'div',null,{className:'pinbar'});
+ for(let [pin,n]of cur.pins){
+ let b=node(pins,'button',pin+'　'+n,{className:net===n?'active':'',disabled:n==='NC'});b.onclick=()=>{net=net===n?'':n;$('query').value=net;$('sort').value='all';render()}
+ }
+ if(!rows.length)node(list,'p','没有符合条件的位号。请更换关键词或显示全部。');
+ for(let t of rows){
+  let g=group(t),row=node(list,'div',null,{className:'item'+(done.has(t.key)?' done':'')});
+  let ck=node(row,'input',null,{type:'checkbox',checked:done.has(t.key),ariaLabel:'已装 '+t.key,onchange:e=>toggle(t,e.target.checked)});
+  let button=node(row,'button',null,{id:'btn'+t.key,className:t===cur?'active':'',onclick:()=>{cur=t;render();if(innerWidth<=915)board.scrollIntoView({block:'start',behavior:'smooth'})}});
+  node(button,'b',t.key);let name=node(button,'span',g.Comment);node(name,'small',g['Supplier Part']+'　'+(t.smd?'贴片':'插件'));node(button,'em',t.angle+'°')
+ }
+}
+function toggle(t,on){on?done.add(t.key):done.delete(t.key);cur=t;render()}
+$('clear').onclick=()=>{net='';$('sort').value='all';$('query').value='';render()};$('sort').onchange=render;$('query').oninput=()=>{net='';render()};
+$('print').onclick=()=>{$('clear').click();window.print()};$('reset').onclick=()=>{if(done.size&&confirm('清空本页面的全部勾选记录？')){done.clear();render()}};
+render()
+</script></body></html>
